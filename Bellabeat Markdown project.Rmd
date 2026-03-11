@@ -1,0 +1,138 @@
+---
+title: "Bellabeat Case Study"
+author: "Neeraj Sharma"
+date: "2026-03-06"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introduction
+Bellabeat is a high-tech company that manufactures health focused smart devices. 
+The purpose of this analysis is to explore smart device usage data and identify trends that can help guide Bellabeat's marketing strategy.
+This project analyzes Fitbit fitness tracker data to understand user activity, sleep patterns, and daily behavior.
+
+# Business Task
+Analyze smart device data to gain insights into how consumers use fitness tracking devices and discover trends that can help inform Bellabeat's marketing strategy.
+
+# Data Source 
+The dataset used in this analysis is the Fitbit Fitness Tracker dataset.
+It contains information about daily activity, step count, calories burned and sleep patterns from multiple users.
+
+```{r}
+library(tidyverse)
+library(ggplot2)
+library(lubridate)
+library(janitor)
+```
+```{r}
+daily_activity <- read.csv("dailyActivity_merged.csv")
+sleep_day <- read.csv("sleepDay_merged.csv")
+```
+
+# Data Cleaning & Preparation
+```{r}
+daily_activity <- clean_names(daily_activity)
+sleep_day <- clean_names(sleep_day)
+
+daily_activity$activity_date <- 
+  as.Date(daily_activity$activity_date, "%m/%d/%y")
+sleep_day$sleep_day <-
+  as.Date(sleep_day$sleep_day, "%m/%d/%y")
+
+activity_sleep <- merge(daily_activity, sleep_day, by = "id")
+dim(activity_sleep)
+
+sleep_day <- rename(sleep_day, activity_date = sleep_day)
+activity_sleep <- merge(daily_activity, sleep_day, by = 
+                         c("id", "activity_date"))
+```
+
+# Steps Vs Calories Burned
+```{r}
+ggplot(activity_sleep, aes(x = total_steps, y = calories))+
+  geom_point()+
+  geom_smooth()+
+  labs(title = "Steps Vs Calories Burned") +
+  theme_minimal()
+```
+This chart shows a positive relationship between total steps and calories burned.
+Users who walk more steps tend to burn more calories during the day.
+
+# Sleep vs Daily Steps
+```{r}
+ggplot(activity_sleep, aes(x = total_minutes_asleep, y = total_steps))+
+ geom_point()+
+  geom_smooth()+
+  labs(title = "Sleep vs Daily Steps") +
+   theme_minimal()
+```
+```{r}
+activity_sleep %>% 
+  summarise(
+    sedentary_avg = mean(sedentary_minutes),
+    lightly_active_avg = mean(lightly_active_minutes),
+    fairly_active_avg = mean(fairly_active_minutes),
+    very_active_avg = mean(very_active_minutes)
+  )
+```
+
+
+The relationship between sleep duration and daily steps is not very strong, indecating that sleep patterns and physical activity levels may vary independently.
+
+# Average Steps by Day of Week
+
+```{r}
+activity_sleep$day_of_week <-
+  weekdays(activity_sleep$activity_date)
+```
+
+```{r}
+activity_sleep %>% 
+  group_by(day_of_week) %>% 
+  summarise(avg_steps = mean(total_steps))
+
+ggplot(activity_sleep, aes(x = day_of_week, y = 
+  total_steps)) +
+  geom_bar(stat = "summary", fun = "mean", fill = "steelblue")+
+  labs(title = "Average steps by Day of Week") +
+  theme_minimal()
+```
+
+# Key Findings
+Higher step counts lead to higher calorie expenditure.
+The average daily step count is below the recommended 10,000 steps.
+Users spend a large portion of their day in sedentary activity.
+Sleep duration does not strongly correlate with step count.
+Activity levels vary throughout the week.
+
+# Recommendations 
+Encourage users to reach the 10,000 steps goal through step challenges.
+Introduce reminders to reduce sedentary behavior.
+Promote midweek activity challenges to increase engagement.
+Provide personalized health insights combining sleep and activity data.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
